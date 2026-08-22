@@ -64,7 +64,7 @@
   .scr-body{flex:1;overflow-y:auto;padding:6px 18px 90px;}
   .scr.scr-bottom .scr-body{display:flex;flex-direction:column;}
   .scr.scr-bottom .scr-body::before{content:"";margin-top:auto;}
-  .scr.ct-scr .scr-body{display:block;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:120px;}
+  .scr.ct-scr .scr-body{display:block;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:176px;}
   .seder-intro{color:rgba(255,255,255,.85);font-size:14px;line-height:1.6;margin:4px 0 18px;}
   .opt{display:flex;align-items:center;gap:14px;width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px;margin-bottom:12px;cursor:pointer;color:#fff;font-family:inherit;text-align:right;transition:transform .12s, background .15s;}
   .opt:active{transform:scale(.98);background:rgba(255,255,255,.13);}
@@ -424,6 +424,9 @@
   .cm-btn:active{background:rgba(255,255,255,.16);}
   .nz-row{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.06);border-radius:12px;padding:9px 11px;margin-bottom:6px;cursor:pointer;}
   .nz-row .nz-chk{width:20px;height:20px;accent-color:var(--tq);flex:0 0 auto;}
+  .ct-save{position:fixed;bottom:96px;left:16px;right:16px;z-index:96;height:54px;border:none;border-radius:16px;background:var(--tq-deep);color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s;}
+  .ct-save svg{width:20px;height:20px;flex:0 0 auto;}
+  .ct-save:active{transform:scale(.97);}
   .ct-del{width:100%;margin-top:20px;padding:11px;border:1px solid rgba(224,90,80,.5);border-radius:12px;background:rgba(210,59,48,.12);color:#ff9b90;font:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:background .15s,color .15s;}
   .ct-del.arm{background:#d23b30;color:#fff;border-color:#d23b30;}
   .home{position:fixed;inset:0;background:var(--bg);}
@@ -1817,10 +1820,22 @@ function tapContact(p){
   if(_tapK===k&&now-_tapT<300){clearTimeout(_tapTimer);_tapTimer=0;_tapK=null;if(navigator.vibrate)navigator.vibrate(10);fireAction('call',p);return;}
   _tapK=k;_tapT=now;clearTimeout(_tapTimer);_tapTimer=setTimeout(()=>{_tapTimer=0;_tapK=null;if(!document.querySelector('.scr.ct-scr'))openContact(p);},300);
 }
-const APP_VERSION='2026.07.10.1140';
-function fetchServerVersion(){return fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>j?(j.version||j.myshare||null):null).catch(()=>null);}
+const APP_VERSION='2026.08.21.2006';
+const IS_APK=(location.protocol==='file:');   // ב-APK ה-WebView טוען file:///android_asset — אין ממה למשוך עדכון, ההתקנה מחדש היא המסלול היחיד
+const PAGES_BASE='https://elad-cmd.github.io/elad-apps/';
+function fetchServerVersion(){return fetch((IS_APK?PAGES_BASE:'')+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>j?(j.version||j.myshare||null):null).catch(()=>null);}
 function refreshUpdStatus(){
   const el=document.getElementById('updStatus');if(!el)return;
+  if(IS_APK){
+    const b0=document.getElementById('appUpdate');if(b0){b0.disabled=false;b0.textContent='הורד גרסה עדכנית (APK)';}
+    el.textContent='בודק אם יש גרסה חדשה…';el.style.color='';
+    fetchServerVersion().then(sv=>{const e2=document.getElementById('updStatus');if(!e2)return;
+      if(!sv){e2.textContent='לא ניתן לבדוק מהמכשיר — אפשר להוריד ולהתקין מחדש';e2.style.color='';}
+      else if(sv===APP_VERSION){e2.textContent='מעודכן לגרסה האחרונה ✓';e2.style.color='#1a9c3e';}
+      else{e2.textContent='עדכון זמין — גרסה '+sv+' · להוריד ולהתקין APK';e2.style.color='#c77a17';}
+    });
+    return;
+  }
   el.textContent='בודק עדכון…';el.style.color='';
   fetchServerVersion().then(sv=>{
     const e2=document.getElementById('updStatus'),b2=document.getElementById('appUpdate');if(!e2)return;
@@ -1830,6 +1845,7 @@ function refreshUpdStatus(){
   });
 }
 function doUpdate(){
+  if(IS_APK){if(typeof toast==='function')toast('פותח את קישור ההורדה…');try{location.href=APP_DL;}catch(e){}return;}
   const btn=document.getElementById('appUpdate');if(btn){btn.disabled=true;btn.textContent='מרענן…';}
   if(typeof toast==='function')toast('מרענן לגרסה האחרונה…');
   fetchServerVersion().then(function(sv){try{localStorage.setItem('myshare_updto',sv||'1');}catch(e){}}).finally(function(){
@@ -1837,7 +1853,7 @@ function doUpdate(){
   });
 }
 (function(){try{const t=localStorage.getItem('myshare_updto');if(t!=null){localStorage.removeItem('myshare_updto');setTimeout(()=>{if(typeof toast==='function')toast('עודכן לגרסה '+APP_VERSION+' ✓');},900);}}catch(e){}})();
-(function(){fetchServerVersion().then(function(sv){if(!sv||sv===APP_VERSION)return;try{if(sessionStorage.getItem('myshare_autoupd')===sv)return;sessionStorage.setItem('myshare_autoupd',sv);}catch(e){}try{localStorage.setItem('myshare_updto',sv);}catch(e){}try{const base=location.href.split('#')[0].split('?')[0];location.replace(base+'?v='+Date.now());}catch(e){try{location.reload();}catch(_){}}}).catch(function(){});})();
+(function(){if(IS_APK)return;fetchServerVersion().then(function(sv){if(!sv||sv===APP_VERSION)return;try{if(sessionStorage.getItem('myshare_autoupd')===sv)return;sessionStorage.setItem('myshare_autoupd',sv);}catch(e){}try{localStorage.setItem('myshare_updto',sv);}catch(e){}try{const base=location.href.split('#')[0].split('?')[0];location.replace(base+'?v='+Date.now());}catch(e){try{location.reload();}catch(_){}}}).catch(function(){});})();
 
 /* ===== אשף ייבוא/ייצוא אנשי קשר ===== */
 function _iewTog(on){return '<span class="sw-tog'+(on?' on':'')+'"><span class="sw-knob"></span></span>';}
@@ -2306,7 +2322,7 @@ function openNumPad(input,onDone){
 }
 function openAddContact(pf){
   pf=pf||{};
-  const person={name:pf.name||'',phone:pf.phone||'',email:pf.email||'',phones:pf.phone?[pf.phone]:[],emails:pf.email?[pf.email]:[],org:'',msg:'',fav:!!pf.fav,last:0};
+  const person={name:pf.name||'',phone:pf.phone||'',email:pf.email||'',phones:pf.phone?[pf.phone]:[],emails:pf.email?[pf.email]:[],org:'',msg:'',fav:!!pf.fav,last:0,local:1};
   PEOPLE.unshift(person);if(pf.fav)setFav(person,true);savePeople();renderList();
   openContact(person,false,true);
   return;
@@ -2520,6 +2536,24 @@ function openContact(person,fromSearch,isNew){
   function paintCtLists(){const box=sc.querySelector('#ctLists');if(!box)return;const mine=listsOf(person);const _X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';box.innerHTML='<div class="ct-lists-row">'+mine.map(L=>'<span class="ct-lchip on" data-id="'+L.id+'">'+escapeHtml(L.name)+'<button class="ct-lchip-x" data-id="'+L.id+'" aria-label="הסר מהרשימה">'+_X+'</button></span>').join('')+'<button class="ct-addlist" id="ctAddList" aria-label="הוסף לרשימה">'+ICON.plus+'</button></div>';const ab=box.querySelector('#ctAddList');if(ab)ab.onclick=()=>openListAssign(person,paintCtLists);box.querySelectorAll('.ct-lchip-x[data-id]').forEach(b=>b.onclick=(e)=>{e.stopPropagation();const L=(cfg.lists||[]).find(x=>x.id===b.dataset.id);if(!L)return;const i=L.members.indexOf(fKey(person));if(i>=0)L.members.splice(i,1);saveCfg();renderLists();renderList();paintCtLists();if(navigator.vibrate)navigator.vibrate(8);});}
   paintCtLists();paintCtAttr(person,sc);
   wireKbLift(sc);
+  (function(){
+    const addrI=card.querySelector('#ctAddr');
+    const CT_SAVE_ICN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+    function commitLocal(){card.querySelectorAll('.ct-inp[data-key]').forEach(inp=>{const k=inp.dataset.key;if(!k)return;person[k]=inp.value;if(k==='phone')person.phones=inp.value?[inp.value]:[];});if(addrI)setAddr(person,addrI.value);savePeople();renderList();}
+    function commitAll(){commitLocal();try{nativeUpdateContact(person,_orig);}catch(e){}}
+    let _syncT=0;const schedSync=()=>{clearTimeout(_syncT);_syncT=setTimeout(()=>{_syncT=0;commitAll();},700);};
+    card.querySelectorAll('.ct-inp[data-key],#ctAddr').forEach(inp=>{inp.addEventListener('input',()=>{commitLocal();schedSync();});});
+    const _pb=sc._back;sc._back=()=>{clearTimeout(_syncT);_syncT=0;commitAll();_pb();};
+    const btn=document.createElement('button');btn.type='button';btn.className='ct-save';btn.id='ctSave';btn.setAttribute('aria-label','שמור');btn.innerHTML=CT_SAVE_ICN+'<span>שמור</span>';
+    btn.onclick=()=>{const ae=document.activeElement;if(ae&&sc.contains(ae)&&ae.blur){try{ae.blur();}catch(e){}}
+      commitLocal();
+      const has=!!(String(person.name||'').trim()||String(person.phone||'').trim()||String(person.email||'').trim());
+      if(navigator.vibrate)navigator.vibrate(8);
+      if(has)toast('נשמר ✓');
+      sc._back();};
+    sc.appendChild(btn);
+    const vv=window.visualViewport;if(vv){const lift=()=>{if(!document.body.contains(sc)){vv.removeEventListener('resize',lift);return;}const kb=Math.max(0,window.innerHeight-vv.height-(vv.offsetTop||0));btn.style.bottom=(kb>0?(kb+10):96)+'px';if(kb<=0){const bd=sc.querySelector('.scr-body');if(bd)bd.style.paddingBottom='176px';}};vv.addEventListener('resize',lift);btn._lift=lift;lift();}
+  })();
 }
 function openSeder(){
   const sc=openScreen('<div class="scr-head"><button class="scr-back" aria-label="חזרה">'+ICN_BACK+'</button><h2>סדר פסח</h2></div>'+

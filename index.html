@@ -149,23 +149,24 @@
     <div class="app-card app-card--mint">
       <div class="app-card__icon"><i class="fa-solid fa-broom"></i></div>
       <span class="app-card__tag app-card__tag--building">בבנייה</span>
-      <h3 class="app-card__title">Z_Sweep</h3>
-      <p class="app-card__desc">אפליקציית אנשי קשר ילידית. כרגע נבנית משני מודולים נפרדים — סינון אנשי קשר ושיתוף — שיאוחדו בהמשך לאפליקציה אחת.</p>
+      <h3 class="app-card__title">Sweep</h3>
+      <p class="app-card__desc">אפליקציית אנשי הקשר שלי לאנדרואיד: ניקוי מספרים, מיזוג כפילויות, רשימות ומועדפים, שדות מותאמים, ימי הולדת והיסטוריית מגעים. משמשת גם כיעד שיתוף מכל אפליקציה.</p>
       <div style="display:flex;gap:8px;margin-top:11px;flex-wrap:wrap;">
         <a href="https://github.com/elad-cmd/elad-apps/releases/download/sweep-latest/Sweep.apk" target="_blank" rel="noopener" style="flex:1;min-width:100%;text-align:center;padding:10px 8px;border-radius:10px;border:none;font-weight:800;font-size:.9rem;color:#fff;background:var(--teal-dark);"><i class="fa-solid fa-download" aria-hidden="true"></i> הורד אפליקציה לטלפון (APK)</a>
         <a href="https://github.com/elad-cmd/elad-apps/releases/tag/sweep-latest" target="_blank" rel="noopener" style="flex:1;min-width:100%;text-align:center;padding:6px 8px;border-radius:10px;border:1px solid var(--border);font-weight:600;font-size:.74rem;color:var(--teal-dark);background:#fff;opacity:.85;"><i class="fa-brands fa-github" aria-hidden="true"></i> עמוד ההורדות (אם הקישור הישיר לא עובד)</a>
         <a href="https://elad-cmd.github.io/elad-apps/MyShare.html" target="_blank" rel="noopener" style="flex:1;min-width:100%;text-align:center;padding:8px 8px;border-radius:10px;border:1px solid var(--border);font-weight:600;font-size:.82rem;color:var(--teal-dark);background:#fff;"><i class="fa-solid fa-address-book" aria-hidden="true"></i> פתח בדפדפן</a>
       </div>
       <div class="app-card__tech">
-        <div class="app-card__tech-row"><i class="fa-brands fa-react"></i><span><b>בנוי ב:</b> <code>React Native</code> — אנדרואיד</span></div>
+        <div class="app-card__tech-row"><i class="fa-brands fa-html5"></i><span><b>בנוי ב:</b> <code>HTML/JS</code> במעטפת <code>Kotlin</code> (WebView) — אנדרואיד</span></div>
         <div class="app-card__tech-row"><i class="fa-brands fa-github"></i><span><b>פריסה:</b> GitHub Actions ל-<code>APK</code> (תג <code>sweep-latest</code>)</span></div>
+        <div class="app-card__tech-row"><i class="fa-solid fa-rotate"></i><span><b>עדכון:</b> הורדה והתקנה מחדש של ה-APK מאותו קישור</span></div>
       </div>
     </div>
 
     <a class="app-card app-card--purple" href="https://github.com/elad-cmd/elad-apps/releases/download/transcribe-latest/Transcribe.apk" target="_blank" rel="noopener">
       <div class="app-card__icon"><i class="fa-solid fa-microphone-lines"></i></div>
       <span class="app-card__tag">אנדרואיד</span>
-      <h3 class="app-card__title">Z_Timlul</h3>
+      <h3 class="app-card__title">תמלול</h3>
       <p class="app-card__desc">קיבלת הקלטה קולית בוואטסאפ? שתף אותה לאפליקציה וקבל תמלול עברי מוכן עם כפתור העתקה. תמלול ישירות מהמכשיר דרך מנוע gpt-4o-transcribe. אפליקציית אנדרואיד להורדה.</p>
       <div class="app-card__tech">
         <div class="app-card__tech-row"><i class="fa-solid fa-code"></i><span><b>בנוי ב:</b> <code>Kotlin</code> — אנדרואיד ילידי</span></div>
@@ -175,14 +176,26 @@
       <button class="copy-link-btn" type="button" aria-label="העתק קישור" title="העתק קישור" onclick="event.preventDefault();event.stopPropagation();var b=this;navigator.clipboard.writeText('https://github.com/elad-cmd/elad-apps/releases/download/transcribe-latest/Transcribe.apk').then(function(){b.classList.add('copied');setTimeout(function(){b.classList.remove('copied');},1400);});"><i class="fa-solid fa-copy"></i><span class="cl-done">הועתק</span></button>
     </a>
 
-    <a class="app-card app-card--blue" href="https://github.com/elad-cmd/elad-apps/releases/latest" target="_blank" rel="noopener">
+    <div class="app-card app-card--pink">
+      <div class="app-card__icon"><i class="fa-solid fa-record-vinyl"></i></div>
+      <span class="app-card__tag app-card__tag--building">בבנייה</span>
+      <h3 class="app-card__title">מקליט 24/7</h3>
+      <p class="app-card__desc">מקליט ברקע ברציפות עם buffer מתגלגל — אפשר לחזור אחורה לרגע שקרה ולשמור אותו לארכיון. זיהוי דיבור (VAD) שזורק שקט, ציר זמן עם קפיצות אחורה, ובקרת פרטיות עם Pause מיידי.</p>
+      <div class="app-card__tech">
+        <div class="app-card__tech-row"><i class="fa-solid fa-code"></i><span><b>בנוי ב:</b> <code>Kotlin</code> — אנדרואיד ילידי</span></div>
+        <div class="app-card__tech-row"><i class="fa-brands fa-github"></i><span><b>פריסה:</b> GitHub Actions ל-<code>APK</code> (תג <code>recorder247-latest</code>)</span></div>
+        <div class="app-card__tech-row"><i class="fa-solid fa-flag-checkered"></i><span><b>שלב:</b> מיילסטון 1 נמסר — מנוע הקלטה, ציר זמן וארכיון בסיסי. הקישור להורדה יתווסף אחרי הבנייה הראשונה.</span></div>
+      </div>
+    </div>
+
+    <a class="app-card app-card--blue" href="https://github.com/elad-cmd/elad-apps/releases/download/apk-latest/QR_Screen.apk" target="_blank" rel="noopener">
       <div class="app-card__icon"><i class="fa-solid fa-qrcode"></i></div>
       <span class="app-card__tag">אנדרואיד</span>
       <h3 class="app-card__title">QR מהמסך</h3>
       <p class="app-card__desc">אריח להגדרות המהירות שמפענח קוד QR ישירות מהמסך — קיבלת QR בוואטסאפ? סרוק אותו מהתמונה. אפליקציית אנדרואיד להורדה.</p>
       <div class="app-card__tech">
         <div class="app-card__tech-row"><i class="fa-solid fa-code"></i><span><b>בנוי ב:</b> <code>Kotlin</code> — אנדרואיד ילידי</span></div>
-        <div class="app-card__tech-row"><i class="fa-brands fa-github"></i><span><b>פריסה:</b> נבנה ב-GitHub Actions ל-<code>APK</code>, התקנה ישירה (Release)</span></div>
+        <div class="app-card__tech-row"><i class="fa-brands fa-github"></i><span><b>פריסה:</b> נבנה ב-GitHub Actions ל-<code>APK</code> (תג <code>apk-latest</code>)</span></div>
       </div>
       <span class="app-card__go">להורדה <i class="fa-solid fa-arrow-left"></i></span>
     </a>
@@ -210,6 +223,14 @@
       </div>
       <span class="app-card__go">פתיחה <i class="fa-solid fa-arrow-left"></i></span>
     </a>
+
+    <div class="app-card app-card--mint">
+      <div class="app-card__icon"><i class="fa-solid fa-music"></i></div>
+      <span class="app-card__tag app-card__tag--soon">בקרוב</span>
+      <h3 class="app-card__title">Hit Me</h3>
+      <p class="app-card__desc">אפליקציית שיתוף מוזיקה. טרם נבנתה — הקישור יתעדכן בהמשך.</p>
+      <span class="app-card__go">בקרוב <i class="fa-solid fa-arrow-left"></i></span>
+    </div>
 
     <a class="app-card app-card--blue" href="#" rel="noopener">
       <div class="app-card__icon"><i class="fa-solid fa-angles-up"></i></div>
@@ -354,10 +375,6 @@
       <h3 class="app-card__title">צנצנת תגמולים</h3>
     </div>
 
-    <div class="app-card app-card--mint app-card--idea">
-      <div class="app-card__icon"><i class="fa-solid fa-music"></i></div>
-    </div>
-
   </div>
 
   <h2 class="section__title">רעיונות שטרם מומשו</h2>
@@ -369,6 +386,27 @@
       <span class="app-card__tag app-card__tag--soon">Sweep · רעיון</span>
       <h3 class="app-card__title">טאבים של רשימות סינון</h3>
       <p class="app-card__desc">טאבים פתוחים בראש מסך אנשי הקשר לפי רשימות מותאמות — חכם (כל מי שיש לו "קמפוס" בשם נכנס אוטומטית) או ידני (למשל "משפחה"). כולל מסך להגדרת הרשימות.</p>
+    </div>
+
+    <div class="app-card app-card--mint app-card--idea">
+      <div class="app-card__icon"><i class="fa-solid fa-camera"></i></div>
+      <span class="app-card__tag app-card__tag--soon">Sweep · רעיון</span>
+      <h3 class="app-card__title">סריקת כרטיס ביקור / QR פנימה</h3>
+      <p class="app-card__desc">קליטת פרטים של אחרים לתוך האפליקציה — צילום כרטיס ביקור או סריקת QR, וחילוץ השדות אוטומטית. כרטיס ה-QR היוצא כבר קיים; זה הכיוון ההפוך.</p>
+    </div>
+
+    <div class="app-card app-card--yellow app-card--idea">
+      <div class="app-card__icon"><i class="fa-solid fa-hand-pointer"></i></div>
+      <span class="app-card__tag app-card__tag--soon">Sweep · רעיון</span>
+      <h3 class="app-card__title">הגדרות התנהגות החלקה</h3>
+      <p class="app-card__desc">מסך הגדרות שקובע מה החלקה במסך הבית עושה — מחליפה טאבים או רשימות — ומה קורה במעבר מרשימה למועדפים: רק המועדפים שברשימה, או כל המועדפים.</p>
+    </div>
+
+    <div class="app-card app-card--purple app-card--idea">
+      <div class="app-card__icon"><i class="fa-solid fa-right-left"></i></div>
+      <span class="app-card__tag app-card__tag--hold">Sweep · בהמתנה</span>
+      <h3 class="app-card__title">החלפת חשבון לאיש קשר</h3>
+      <p class="app-card__desc">להעביר איש קשר בין חשבונות (Google / מכשיר) ממסך הפרטים. נדחה — דורש עבודת צד נייטיבי ובניית APK.</p>
     </div>
 
   </div>

@@ -1,12 +1,12 @@
 # Sweep — המשך עבודה (Handoff, סוף "Sweep 14")
 
-קרא את הקובץ הזה בתחילת כל שיחת Sweep. גרסה נוכחית: **`2026.07.09.0300`** (⚠️ ממתינה לדיפלוי ואימות — "הניקוי הגדול", פרטים בסעיף האחרון). v0033-0035 אומתו במכשיר.
+קרא את הקובץ הזה בתחילת כל שיחת Sweep. גרסה נוכחית: **`2026.08.14.1500`** (⚠️ ממתינה לדיפלוי ואימות — כפתור "שמור" צף + שמירה אוטומטית; פרטים בסעיף האחרון. גם 07.09.0300 ו-07.10.1200 שלפניה טרם אומתו במכשיר). v0033-0035 אומתו במכשיר.
 
 ## קבצים ובנייה
-- מקור ה-UI: `apps/MyShare.html` (קובץ ענק יחיד). נטען ב-WebView מ-GitHub Pages / מהאסט המובנה `Sweep/android/app/src/main/assets/myshare.html`.
+- מקור ה-UI: `apps/MyShare.html` (קובץ ענק יחיד). ב-APK הוא נטען **מהאסט המובנה בלבד** — `ShareActivity.kt` עושה `loadUrl("file:///android_asset/myshare.html")`; ה-CI מעתיק אליו את MyShare.html בזמן הבנייה (העותק ששמור בריפו מיושן ולא משנה). מ-GitHub Pages נטען רק ה-PWA (`myshare.webmanifest`).
 - נייטיב: `apps/Sweep/android/app/src/main/java/com/sweep/ShareActivity.kt` (מחלקת `Bridge` = ממשק JS בשם `AndroidShare`).
-- **דיפלוי = דאבל-קליק על `apps/deploy-apps.bat`** (הצג אותו כקרד לחיץ כשמבקשים לפרוס). דוחף את `apps` ל-repo `elad-cmd/elad-apps` → GitHub Actions "Build Sweep APK" בונה APK + מפרסם Release (tag `sweep-latest`) + GitHub Pages.
-- **שינויי HTML/CSS** → מגיעים למכשיר דרך "עדכן אפליקציה" (מושך מ-GitHub Pages; עדיין צריך דיפלוי כדי לפרסם). **שינויי Kotlin/נייטיב** → מצריכים בניית APK והתקנה ידנית.
+- **דיפלוי = דאבל-קליק על `claude_elad/Deploy.bat`** (נקודת כניסה יחידה → `_deploy.ps1`; `apps/deploy-apps.bat` כבר לא קיים. הצג אותו כקרד לחיץ כשמבקשים לפרוס). דוחף את `apps` ל-repo `elad-cmd/elad-apps` → GitHub Actions "Build Sweep APK" בונה APK + מפרסם Release (tag `sweep-latest`) + GitHub Pages.
+- **אלעד מריץ את ה-APK** (הותקן מהקישור בכרטיסיית Sweep ב-`apps/index.html` → `releases/download/sweep-latest/Sweep.apk`). לכן **כל שינוי — HTML או Kotlin — מגיע אליו רק דרך הורדה והתקנה מחדש של ה-APK** מאותו קישור (החתימה יציבה, הנתונים נשמרים). כפתור "עדכן אפליקציה" שבתוך האפליקציה עובד רק ב-PWA מ-GitHub Pages: הוא עושה fetch יחסי ל-`version.json`, ותחת `file://` אין לו מאיפה למשוך.
 - בכל שינוי: לעדכן `const APP_VERSION=` ב-MyShare.html **וגם** `version.json` יחד.
 - חתימת APK = `debug.keystore` מחויב בריפו (יציב → עדכונים לא מוחקים נתונים).
 - אפשר לקרוא לוגים של GitHub Actions דרך Claude-in-Chrome (אלעד מחובר) לאבחון כשלי בנייה. תיקון CI שהוחל: `env: ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION: 'true'` ב-build-sweep.yml.
@@ -102,3 +102,28 @@
 2. **אייקון הוספה-למועדפים** — כוכב קו-מתאר (במקום מלא) + פלוס מופרד בצד ימין-אמצע, כמו אייקון הוספת איש קשר.
 3. **שיתוף האפליקציה ב-QR** — כפתור "שתף את האפליקציה (QR)" בראש ההגדרות (סעיף גרסה) → גיליון עם QR לקישור הורדת ה-APK (releases/download/sweep-latest/Sweep.apk), כפתורי "שתף קישור" (navigator.share) ו"העתק קישור" (clipboard + fallback execCommand). פונקציות: openAppShare, copyText/legacyCopy, קבוע APP_DL.
 **פתוח לשיחה הבאה (בקשות אלעד, טרם עוצבו):** (א) הגדרות התנהגות החלקה במסך הבית — החלקה מחליפה טאבים או רשימות, והתנהגות המעבר רשימה→מועדפים (חיתוך מועדפים∩רשימה או כל המועדפים) — לעצב מסך הגדרות ולממש. (ב) סריקת QR/כרטיס ביקור פנימה (קלט מצלמה + חילוץ AI) — נדונה, טרם עוצבה.
+
+## v2026.08.14.1100 — כפתור "שמור" צף + שמירה אוטומטית מלאה בכרטיס איש קשר (ממתין לדיפלוי ואימות)
+רקע: `openAddContact` כבר לא בונה את הטופס הישן — הוא יוצר person ריק, `savePeople()`, ומיד `openContact(person,false,true)`; כל הטופס הישן נשאר קוד מת אחרי `return`. לכן נעלם כפתור "שמור", ובנוסף **השמירה לא שרדה ריסטארט**: בטעינה `PEOPLE=getContacts()` ורק רשומות עם `local:1` מוחזרות מ-myshare_people — והאיש החדש נוצר בלי הדגל.
+1. **`local:1`** נוסף ל-person שנוצר ב-`openAddContact` → איש קשר חדש שורד ריסטארט (כמו מיובאים).
+2. **בלוק חדש בסוף `openContact`** (אחרי `wireKbLift`): `commitLocal()` (כל `.ct-inp[data-key]` + `#ctAddr` → person + savePeople + renderList), `commitAll()` (= commitLocal + nativeUpdateContact), `schedSync()` דיבאונס 700ms על input → סנכרון נייטיב בלי לצאת מהשדה, ועטיפת `sc._back` שמריצה `commitAll()` לפני היציאה (מכסה "הקלדתי ולחצתי בק בלי לצאת מהשדה"). העטיפה נעשית **אחרי** עטיפת ה-isNew, לכן הסדר: commit → בדיקת ריקנות → מחיקה אם ריק.
+3. **כפתור `.ct-save`** (`#ctSave`, צ'ק + "שמור") — נוסף כילד של `sc`, בכל כרטיס איש קשר (חדש וקיים, החלטת אלעד). לוגית הוא לא מוסיף שמירה (הכל כבר נשמר) — הוא blur לשדה הפעיל, commitLocal, טוסט "נשמר ✓" (רק אם יש תוכן) ואז `sc._back()`. משמש גם כדרך גדולה ונוחה לחזור אחורה.
+4. **מיקום:** `bottom:96px` — **מעל** ה-botbar (z94, גובה 50 מלמטה) ו-bot-shade; הכפתור יושב בתוך `.scr` (z70) ולכן לא יכול לעלות מעל הבר. `.ct-scr .scr-body` padding-bottom 120→176px. מאזין visualViewport מרים אותו ל-`kb+10` כשהמקלדת פתוחה ומחזיר ל-96 בסגירה (וגם מחזיר padding 176 אחרי ש-wireKbLift דרס ל-120).
+נבדק headless (playwright, chromium): כפתור קיים בחדש ובקיים; הקלדה בלי blur + `_back()` → נשמר עם local:1; כפתור שמור → שומר, טוסט, וסוגר את המסך; כרטיס ריק + שמור → לא נוצר זבל ב-PEOPLE; אין page errors; צילום מסך מאשר שהכפתור מעל הבר. תחביר JS: `new Function` על שני הסקריפטים עבר.
+גיבוי טרום-שינוי: `_backups/MyShare.pre-ctsave-457196.html`.
+**הערה לתיעוד:** הדיפלוי כבר לא `apps/deploy-apps.bat` אלא **`claude_elad/Deploy.bat`** (נקודת כניסה יחידה → `_deploy.ps1`, פרויקט 1 = Apps → elad-apps → GitHub Pages + APK).
+
+### הבהרת ארכיטקטורה ומסלול העדכון (נבדק 2026-08-14)
+- **האפליקציה אינה Kotlin Native ואינה React Native בפועל.** ה-launcher במניפסט הוא `ShareActivity` (Kotlin) שהוא **מעטפת WebView בלבד**: `web.loadUrl("file:///android_asset/myshare.html")`. כל ה-UI — כולל מסך הוספת/פרטי איש קשר — הוא `apps/MyShare.html`. הקוטלין מספק רק את גשר `AndroidShare` (אנשי קשר, יומן שיחות, SMS, נוטיפיקציות, שיתוף, יומן, מיקרופון). `MainActivity`+`App.tsx` = שלד React Native שאינו בשימוש (מסומן ככזה במניפסט).
+- **CI מסנכרן:** ב-`build-sweep.yml` יש שלב `cp MyShare.html Sweep/android/app/src/main/assets/myshare.html` לפני בניית ה-APK. לכן עריכת MyShare.html היא המקום הנכון, וה-APK החדש נושא אותה.
+- **⚠️ מסלול "עדכן אפליקציה":** `fetchServerVersion()` עושה fetch יחסי ל-`version.json` ו-`location.replace` על אותו origin. ב-APK ה-origin הוא `file:///android_asset/` — אין שם version.json ואין מה למשוך, הרענון טוען מחדש את אותו asset מובנה. כלומר **ב-APK שינויי HTML מגיעים רק דרך התקנת APK חדש**; מנגנון "עדכן אפליקציה" עובד ב-**PWA** מ-GitHub Pages (`myshare.webmanifest` → start_url `MyShare.html`). התיעוד הקודם ("שינויי HTML מגיעים דרך עדכן אפליקציה") נכון ל-PWA בלבד — לאמת מול אלעד מה מותקן אצלו בטלפון.
+
+## v2026.08.14.1500 — מסלול העדכון בהגדרות מתוקן ל-APK (ממתין לדיפלוי ואימות)
+הבעיה: `fetchServerVersion()` עשה fetch **יחסי** ל-`version.json` ו-`doUpdate` עשה `location.replace` על אותו origin. ב-APK ה-origin הוא `file:///android_asset/` — אין שם version.json, ו"הרענון" רק טוען מחדש את אותו asset. אלעד ראה סטטוס שקרי וכפתור שלא עושה כלום.
+1. **`IS_APK=(location.protocol==='file:')`** + `PAGES_BASE='https://elad-cmd.github.io/elad-apps/'`. `fetchServerVersion` פונה לכתובת מוחלטת ב-APK, יחסית ב-PWA.
+2. **`refreshUpdStatus`** — ענף APK: הכפתור נקרא "הורד גרסה עדכנית (APK)", והסטטוס אומר את האמת בשלושת המצבים: "מעודכן לגרסה האחרונה ✓" / "עדכון זמין — גרסה X · להוריד ולהתקין APK" / "לא ניתן לבדוק מהמכשיר — אפשר להוריד ולהתקין מחדש". ענף ה-PWA לא נגע.
+3. **`doUpdate`** — ב-APK: טוסט + `location.href=APP_DL` (אותו דפוס כמו wa.me/tel: בקוד; אין WebViewClient ב-ShareActivity, לכן ה-URL נמסר לדפדפן/מנהל ההורדות). ב-PWA: ההתנהגות הישנה.
+4. **הרענון האוטומטי בטעינה** (ה-IIFE שמשווה גרסאות ועושה reload) — מדלג ב-APK.
+נבדק headless: תחת `file://` — IS_APK=true, הבקשה יוצאת לכתובת המוחלטת ב-Pages, ובכשל מוצג הנוסח הכן; תחת `http://localhost` — IS_APK=false והתנהגות ה-PWA זהה לקודם (זיהה "עדכון זמין — גרסה X" מול version.json מקומי). תחביר JS עבר.
+**פתוח:** ה-fetch מ-`file://` ל-Pages הוא cross-origin עם Origin `null`. ייתכן שה-WebView יחסום אותו (‎`allowUniversalAccessFromFileURLs` ברירת מחדל false) — אז הסטטוס יציג "לא ניתן לבדוק מהמכשיר" וההורדה עדיין עובדת. אם אלעד ירצה בדיקת גרסה אמיתית ב-APK: שורה אחת ב-`ShareActivity.onCreate` — `web.settings.allowUniversalAccessFromFileURLs = true` — אבל זו הרפיית אבטחה של ה-origin המקומי ודורשת בניית APK. **לאמת במכשיר איזה משלושת הנוסחים מופיע.**
+גיבוי טרום-שינוי: `_backups/MyShare.pre-apkupd.html`.

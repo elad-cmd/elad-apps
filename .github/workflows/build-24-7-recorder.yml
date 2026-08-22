@@ -1,0 +1,83 @@
+name: Build 24/7 Recorder APK
+
+# בונה את אפליקציית ההקלטה הרציפה (24/7 Recorder) ל-APK.
+# רץ בכל דחיפה שנוגעת בתיקיית 24-7-Recorder, וגם ידנית מלשונית Actions.
+
+on:
+  push:
+    paths:
+      - '24-7-Recorder/**'
+      - '.github/workflows/build-24-7-recorder.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-24-7-recorder
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Inject app shared secret
+        working-directory: 24-7-Recorder
+        env:
+          APP_SHARED_SECRET: ${{ secrets.APP_SHARED_SECRET }}
+        run: |
+          if [ -n "$APP_SHARED_SECRET" ]; then
+            sed -i "s|__APP_SECRET__|$APP_SHARED_SECRET|g" app/src/main/java/com/recorder247/net/ProxyClient.kt
+            echo "shared secret injected"
+          else
+            echo "WARNING: APP_SHARED_SECRET secret not set — proxy auth will fail until configured"
+          fi
+
+      - name: Write version.json
+        working-directory: 24-7-Recorder
+        run: |
+          VER=$(date -u +%Y.%m.%d.%H%M)
+          printf '{"version":"%s","apk":"https://github.com/elad-cmd/elad-apps/releases/download/recorder247-latest/Recorder247.apk"}\n' "$VER" > version.json
+          echo "App version: $VER"
+
+      - name: Build debug APK
+        working-directory: 24-7-Recorder
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Rename APK to Recorder247.apk
+        working-directory: 24-7-Recorder
+        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/Recorder247.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Recorder247-apk
+          path: 24-7-Recorder/app/build/outputs/apk/debug/Recorder247.apk
+          if-no-files-found: error
+
+      - name: Publish APK as a downloadable Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: recorder247-latest
+          name: רקורדר 24/7 — אפליקציה
+          files: |
+            24-7-Recorder/app/build/outputs/apk/debug/Recorder247.apk
+            24-7-Recorder/version.json

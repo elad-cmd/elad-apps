@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">רקורדר 24/7</string>
+    <string name="notif_channel">הקלטה רציפה</string>
+    <string name="notif_recording">מקליט 24/7</string>
+    <string name="notif_paused">מושהה</string>
+    <string name="action_pause">השהה</string>
+    <string name="action_resume">המשך</string>
+    <string name="action_mark">שמור רגע</string>
+    <string name="action_open">פתח</string>
+</resources>
