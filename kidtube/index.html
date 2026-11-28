@@ -72,6 +72,8 @@ h1.vt{font-size:20px;margin:12px 0 4px}
 .mic.rec{background:#e0245e;animation:pulse 1s infinite}
 @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}
 #listen{position:fixed;inset:0;background:rgba(91,43,214,.92);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:30;font-size:28px;gap:24px}
+.vbtn{font:inherit;font-size:26px;padding:14px 28px;border-radius:40px;border:0;background:#fff;color:#333;cursor:pointer}
+.vbtn.go{background:#22c55e;color:#fff}
 #listen .ring{width:160px;height:160px;border-radius:50%;background:#fff;color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:80px;animation:pulse 1s infinite}
 </style>
 </head>
@@ -87,26 +89,44 @@ h1.vt{font-size:20px;margin:12px 0 4px}
 </header>
 <main id="main"></main>
 <button class="mic big" onclick="voice()" title="חיפוש קולי">🎤</button>
-<div id="listen" onclick="stopVoice()"><div class="ring">🎤</div><div id="heard">מקשיב… תגידי מה לחפש</div></div>
+<div id="listen" onclick="stopVoice()"><div class="ring">🎤</div><div id="heard">מקשיב… תגידי מה לחפש</div>
+<div style="display:flex;gap:16px"><button class="vbtn go" onclick="event.stopPropagation();stopVoice()">✔ חפש</button><button class="vbtn" onclick="cancelVoice(event)">✖ ביטול</button></div></div>
 
 <div id="settings"><div class="panel" id="panel"></div></div>
 
 <script>
 // ---------- voice search ----------
-let REC=null;
+let REC=null,VSESS=0,VTXT="",VTIMER=null,VDONE=false;
+function vUI(show,text){const L=$("listen");L.style.display=show?"flex":"none";if(text!=null)$("heard").textContent=text}
+function vFinish(search){
+  if(VDONE)return; VDONE=true; clearTimeout(VTIMER);
+  const t=VTXT.trim(); try{REC&&REC.abort()}catch(e){} REC=null;
+  if(search&&t){vUI(false);doSearch(t)}
+  else if(search){vUI(true,"לא שמעתי 🙈 לחצי שוב על המיקרופון");setTimeout(()=>vUI(false),1600)}
+  else vUI(false);
+}
 function voice(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){alert("חיפוש קולי לא נתמך בדפדפן הזה. פתחו ב-Chrome.");return}
-  REC=new SR(); REC.lang="he-IL"; REC.interimResults=true; REC.maxAlternatives=1;
-  const L=document.getElementById("listen"),H=document.getElementById("heard");
-  H.textContent="מקשיב… תגידי מה לחפש"; L.style.display="flex";
-  let txt="";
-  REC.onresult=e=>{txt=Array.from(e.results).map(r=>r[0].transcript).join(" ");H.textContent=txt};
-  REC.onerror=e=>{H.textContent=e.error==="not-allowed"?"צריך לאשר מיקרופון":"לא שמעתי, נסי שוב";setTimeout(()=>L.style.display="none",1500)};
-  REC.onend=()=>{if(txt.trim()){L.style.display="none";doSearch(txt.trim())}else if(L.style.display==="flex"){setTimeout(()=>L.style.display="none",1200)}};
-  REC.start();
+  try{REC&&REC.abort()}catch(e){}
+  const my=++VSESS; VTXT=""; VDONE=false; clearTimeout(VTIMER);
+  const r=new SR(); REC=r; r.lang="he-IL"; r.interimResults=true; r.continuous=false; r.maxAlternatives=1;
+  vUI(true,"מקשיב… תגידי מה לחפש");
+  r.onresult=e=>{if(my!==VSESS)return;
+    let fin=false; VTXT=Array.from(e.results).map(x=>{if(x.isFinal)fin=true;return x[0].transcript}).join(" ");
+    $("heard").textContent=VTXT;
+    clearTimeout(VTIMER);
+    if(fin) vFinish(true); else VTIMER=setTimeout(()=>{if(my===VSESS)vFinish(true)},1500);
+  };
+  r.onerror=e=>{if(my!==VSESS||e.error==="aborted")return;
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){VDONE=true;vUI(true,"צריך לאשר מיקרופון לאתר");setTimeout(()=>vUI(false),2500);return}
+    vFinish(true)};
+  r.onend=()=>{if(my===VSESS)vFinish(true)};
+  VTIMER=setTimeout(()=>{if(my===VSESS)vFinish(true)},8000);
+  try{r.start()}catch(e){vFinish(false)}
 }
-function stopVoice(){try{REC&&REC.stop()}catch(e){};document.getElementById("listen").style.display="none"}
+function stopVoice(){vFinish(true)}
+function cancelVoice(ev){ev&&ev.stopPropagation();vFinish(false)}
 // ---------- settings ----------
 const DEF={pin:"1234",apiKey:"",name:"MyTube",allowShorts:false,allowFullscreen:false,allowAI:false,onlyApproved:false,
   approved:[],blocked:[],words:"ai generated, ai video, ai animation, #ai, #aiart, sora, veo3, midjourney, בינה מלאכותית, נוצר ב-ai"};
